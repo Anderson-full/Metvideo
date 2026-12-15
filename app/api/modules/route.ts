@@ -1,4 +1,3 @@
-// app/api/modules/route.ts
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -17,7 +16,6 @@ export async function GET(request: Request) {
       orderBy: { createdAt: "asc" },
     });
 
-    // Admin vê todos os módulos; Aluno vê apenas os liberados para sua turma
     if (role === "ADMIN" || !turma) {
       return NextResponse.json(allModules);
     }
@@ -41,7 +39,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { tag, title, subtitle, turmasPermitidas, turma } = body;
+    const { tag, title, subtitle, turmasPermitidas, turma, coverUrl } = body;
 
     if (!title) {
       return NextResponse.json(
@@ -60,6 +58,7 @@ export async function POST(request: Request) {
         title: title.trim(),
         subtitle: subtitle || "",
         turmasPermitidas: turmas,
+        coverUrl: coverUrl || null,
       },
       include: { videos: true },
     });
@@ -69,6 +68,32 @@ export async function POST(request: Request) {
     console.error("Erro ao criar módulo:", error);
     return NextResponse.json(
       { error: `Erro ao criar módulo: ${error?.message || String(error)}` },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "ID do módulo é obrigatório." },
+        { status: 400 }
+      );
+    }
+
+    await prisma.module.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error("Erro ao apagar módulo:", error);
+    return NextResponse.json(
+      { error: `Erro ao apagar módulo: ${error?.message || String(error)}` },
       { status: 500 }
     );
   }

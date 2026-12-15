@@ -1,34 +1,28 @@
-// app/layout.tsx
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const sans = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const editorial = Playfair_Display({
   subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-editorial",
 });
-
-export const metadata: Metadata = {
-  title: "Mentoria Comunique com Autoridade",
-  description: "Área exclusiva de membros da Mentoria Comunique com Autoridade.",
-};
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="pt-BR" className={`${sans.variable} ${editorial.variable}`}>
+      <body className="bg-[#070709] text-white antialiased selection:bg-[#D4AF37]/30 selection:text-white">
+        {children}
+      </body>
     </html>
   );
 }

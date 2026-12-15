@@ -1,4 +1,3 @@
-// app/api/videos/route.ts
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -24,7 +23,6 @@ export async function POST(request: Request) {
       );
     }
 
-    // Calcula automaticamente o próximo número da aula no módulo se não for enviado
     const existingCount = await prisma.video.count({
       where: { moduleId },
     });
@@ -49,6 +47,32 @@ export async function POST(request: Request) {
     console.error("Erro ao publicar vídeo:", error);
     return NextResponse.json(
       { error: `Erro ao publicar vídeo: ${error?.message || String(error)}` },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "ID da aula é obrigatório." },
+        { status: 400 }
+      );
+    }
+
+    await prisma.video.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    console.error("Erro ao apagar aula:", error);
+    return NextResponse.json(
+      { error: `Erro ao apagar aula: ${error?.message || String(error)}` },
       { status: 500 }
     );
   }
