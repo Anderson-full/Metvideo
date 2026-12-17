@@ -18,6 +18,7 @@ model User {
   createdAt DateTime        @default(now())
   progress  VideoProgress[]
   notes     VideoNote[]
+  rsvps     EventRsvp[]
 }
 
 model Module {
@@ -48,15 +49,34 @@ model Video {
 }
 
 model CalendarEvent {
-  id         String   @id @default(cuid())
-  date       String
-  dayOfWeek  String
-  time       String
-  title      String
-  category   String
-  status     String   @default("Confirmado")
-  meetingUrl String
-  createdAt  DateTime @default(now())
+  id          String      @id @default(cuid())
+  title       String
+  mentor      String      @default("Mentoria Comunique")
+  date        String
+  dayOfWeek   String      @default("")
+  time        String
+  turma       String      @default("TODAS")
+  category    String      @default("Ao Vivo")
+  description String      @default("")
+  status      String      @default("Confirmado")
+  meetingUrl  String      @default("")
+  createdAt   DateTime    @default(now())
+  rsvps       EventRsvp[]
+}
+
+model EventRsvp {
+  id        String        @id @default(cuid())
+  eventId   String
+  userId    String
+  name      String
+  email     String
+  turma     String        @default("T3")
+  createdAt DateTime      @default(now())
+
+  event CalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
 }
 
 model Banner {
