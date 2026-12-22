@@ -1,4 +1,3 @@
-// app/dashboard/layout.tsx
 "use client";
 
 import { useState, useEffect, type FormEvent } from "react";
@@ -37,9 +36,9 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [authorized, setAuthorized] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Modal de alteração de senha
   const [showPassModal, setShowPassModal] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -51,17 +50,42 @@ export default function DashboardLayout({
 
   useEffect(() => {
     const stored = sessionStorage.getItem("user");
-    if (!stored) return;
+    if (!stored) {
+      setAuthorized(false);
+      router.replace("/login");
+      return;
+    }
+
     try {
-      setUser(JSON.parse(stored));
+      const parsed: SessionUser = JSON.parse(stored);
+      if (!parsed?.id && !parsed?.email) {
+        sessionStorage.removeItem("user");
+        setAuthorized(false);
+        router.replace("/login");
+        return;
+      }
+
+      const isAdminRoute =
+        pathname.startsWith("/dashboard/admin") ||
+        pathname.startsWith("/dashboard/conteudo");
+
+      if (isAdminRoute && parsed.role !== "ADMIN") {
+        router.replace("/dashboard");
+        return;
+      }
+
+      setUser(parsed);
+      setAuthorized(true);
     } catch {
       sessionStorage.removeItem("user");
+      setAuthorized(false);
+      router.replace("/login");
     }
-  }, []);
+  }, [pathname, router]);
 
   const handleLogout = () => {
     sessionStorage.removeItem("user");
-    router.push("/login");
+    router.replace("/login");
   };
 
   const openPasswordModal = () => {
@@ -129,6 +153,14 @@ export default function DashboardLayout({
     }
   };
 
+  if (!authorized) {
+    return (
+      <div className="min-h-screen bg-[#070709] flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-[#D4AF37] border-t-transparent animate-spin" />
+      </div>
+    );
+  }
+
   const isAdmin = user?.role === "ADMIN";
   const canChangePassword = Boolean(user?.id && user.id !== "admin-master");
 
@@ -156,10 +188,8 @@ export default function DashboardLayout({
 
   return (
     <div className="min-h-screen text-white flex flex-col relative">
-      {/* Header em Vidro Fosco */}
       <header className="sticky top-0 z-40 w-full glass-nav">
         <div className="max-w-7xl mx-auto px-5 sm:px-10 h-20 flex items-center justify-between gap-4">
-          {/* Logo */}
           <Link
             href="/dashboard"
             className="flex items-center gap-3 shrink-0 group"
@@ -171,7 +201,6 @@ export default function DashboardLayout({
             />
           </Link>
 
-          {/* Cápsula de Navegação (Desktop) */}
           <nav className="hidden md:flex items-center gap-1 p-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] backdrop-blur-2xl shadow-[0_12px_32px_-16px_rgba(0,0,0,0.9)]">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -196,7 +225,6 @@ export default function DashboardLayout({
             })}
           </nav>
 
-          {/* Perfil e Ações (Desktop) */}
           <div className="hidden md:flex items-center gap-2.5">
             {user && (
               <div className="flex items-center gap-3 pl-3.5 pr-1.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08]">
@@ -234,7 +262,6 @@ export default function DashboardLayout({
             </button>
           </div>
 
-          {/* Botão Menu Mobile */}
           <button
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label="Abrir menu"
@@ -244,10 +271,8 @@ export default function DashboardLayout({
           </button>
         </div>
 
-        {/* Linha dourada sutil na base do header */}
         <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-[#D4AF37]/25 to-transparent" />
 
-        {/* Menu Mobile */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-[#09090C]/95 backdrop-blur-2xl border-b border-white/10 px-5 py-5 space-y-2">
             {user && (
@@ -310,7 +335,6 @@ export default function DashboardLayout({
 
       <main className="flex-1">{children}</main>
 
-      {/* Modal de Alterar Senha (Integrado) */}
       {showPassModal && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
           <div className="w-full max-w-md surface-card rounded-2xl p-7 border border-white/15">
