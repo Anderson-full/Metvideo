@@ -29,6 +29,7 @@ import {
   Video as VideoIcon,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { MomentosIndividuaisPanel } from "@/app/components/MomentoIndividualAlert";
 
 type VideoItem = {
   id: string;
@@ -617,6 +618,10 @@ export default function DashboardStreaming() {
       </section>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-10 pt-6 sm:pt-9">
+        {!loading && !selectedModule && (
+          <MomentosIndividuaisPanel userId={user?.id} isAdmin={isAdmin} />
+        )}
+
         {!loading &&
           !selectedModule &&
           !searchQuery &&

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
@@ -12,6 +13,17 @@ const editorial = Playfair_Display({
   weight: ["600", "700"],
   variable: "--font-editorial",
 });
+
+export const metadata: Metadata = {
+  title: "Mentoria Comunique com Autoridade",
+  description:
+    "Plataforma exclusiva para membros da Mentoria Comunique com Autoridade.",
+  icons: {
+    icon: [{ url: "/logo.png?v=3", type: "image/png" }],
+    shortcut: [{ url: "/logo.png?v=3", type: "image/png" }],
+    apple: [{ url: "/logo.png?v=3", type: "image/png" }],
+  },
+};
 
 export default function RootLayout({
   children,

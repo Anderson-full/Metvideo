@@ -232,7 +232,7 @@ export default function LoginPage() {
             {/* Link de suporte / esqueci minha senha */}
             <div className="mt-5 pt-4 border-t border-white/[0.08] text-center">
               <a
-                href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${supportMessage}`}
+                href="https://wa.me/5585984460752?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20meu%20acesso%20%C3%A0%20Mentoria%20Comunique%20com%20Autoridade."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 text-xs text-white/55 hover:text-[#F2D17B] transition-colors"
